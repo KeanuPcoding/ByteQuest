@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ByteQuest</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Roboto', sans-serif; background:#081018; color:#eee; -webkit-font-smoothing:antialiased; }
+a { color:inherit; text-decoration:none; }
+
+/* Header */
+header { height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; background:linear-gradient(135deg,#05060a,#111318); }
+header h1 { font-size:3rem; color:#00ffcc; margin-bottom:12px; }
+header p { color:#9aa; font-size:1.1rem; }
+
+/* Projects */
+#projects { padding:40px 20px 60px; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px; background:#0f1013; }
+.project-card { background:#121317; padding:18px; border-radius:12px; border:1px solid rgba(0,255,204,0.06); transition:transform .25s, box-shadow .25s; cursor:pointer; text-align:center; }
+.project-card:hover { transform:translateY(-8px); box-shadow:0 10px 30px rgba(0,0,0,0.6); }
+.project-card h3{ color:#cfeee6; margin-bottom:6px; }
+
+/* Shell Game */
+#mini-game { padding:36px 20px 60px; text-align:center; background:#07080a; }
+#cups-container { perspective:1200px; margin:26px auto 8px; width:100%; max-width:720px; height:260px; position:relative; }
+.cup {
+  width:84px; height:130px; position:absolute; cursor:pointer; transform-style:preserve-3d;
+  transition: transform .45s cubic-bezier(.2,.9,.2,1), box-shadow .25s;
+  will-change: transform;
+}
+.cup .front, .cup .back, .cup .left, .cup .right, .cup .top {
+  position:absolute;
+  background: rgba(34,34,34,0.42);
+  border:2px solid rgba(0,255,204,0.85);
+  box-sizing:border-box;
+}
+.cup .front { width:84px; height:130px; transform:translateZ(40px); border-radius:0 0 16px 16px; }
+.cup .back { width:84px; height:130px; transform:rotateY(180deg) translateZ(40px); border-radius:0 0 16px 16px; }
+.cup .left { width:84px; height:130px; transform:rotateY(-90deg) translateZ(40px); }
+.cup .right { width:84px; height:130px; transform:rotateY(90deg) translateZ(40px); }
+.cup .top { width:84px; height:84px; transform:rotateX(90deg) translateY(-20px); border-radius:50%; }
+.cup:hover { transform:rotateX(10deg) translateY(-10px); box-shadow:0 18px 28px rgba(0,255,204,0.12); }
+
+.ball {
+  width:30px; height:30px; border-radius:50%; position:absolute; bottom:18px; left:50%; transform:translateX(-50%);
+  background:#00ffcc; box-shadow:0 0 12px rgba(0,255,204,0.9);
+  display:none;
+}
+.ball.glow { animation: ballGlow 900ms infinite alternate; }
+@keyframes ballGlow { from{ box-shadow:0 0 10px rgba(0,255,204,0.8);} to{ box-shadow:0 0 28px rgba(0,255,204,1);} }
+
+#message { margin-top:10px; font-size:1.15rem; color:#00ffcc; min-height:1.2rem; }
+
+/* Simon Game */
+#simon { padding:36px 20px 80px; background:#05060a; display:flex; flex-direction:column; align-items:center; gap:18px; }
+#simon h3 { margin-bottom:8px; color:#9aa; }
+#simon-board { width:320px; max-width:88vw; height:320px; display:grid; grid-template-columns:1fr 1fr; gap:14px; border-radius:18px; padding:18px; background:linear-gradient(180deg,#071018,#08121a); box-shadow:0 12px 30px rgba(0,0,0,0.6); }
+.simon-pad {
+  border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.2rem; cursor:pointer;
+  user-select:none; position:relative; overflow:hidden; transition: transform .12s ease;
+  box-shadow: inset 0 -10px 35px rgba(0,0,0,0.4);
+}
+.simon-pad:active{ transform:scale(.98); }
+
+/* Neon colors */
+.pad-green{ background: linear-gradient(180deg,#0b5e3e,#0d8f65); border:4px solid rgba(0,255,204,0.12); }
+.pad-red{ background: linear-gradient(180deg,#5e0b0b,#8f0d0d); border:4px solid rgba(255,80,80,0.06); }
+.pad-yellow{ background: linear-gradient(180deg,#6e5e0b,#cfae2d); border:4px solid rgba(255,225,120,0.06); }
+.pad-blue{ background: linear-gradient(180deg,#0b4b5e,#0fa0d1); border:4px solid rgba(120,200,255,0.06); }
+
+.pad-active { filter:brightness(1.3) saturate(1.2); box-shadow:0 8px 40px rgba(0,255,204,0.15), inset 0 -6px 18px rgba(0,0,0,0.5); transform:translateY(-6px) scale(1.02); }
+
+#simon-controls { display:flex; gap:12px; align-items:center; margin-top:14px; }
+#simon-message { color:#ff5555; font-weight:bold; min-height:1.2rem; margin-top:6px; text-align:center; font-size:1.2rem; }
+footer { text-align:center; padding:20px; color:#6d7; background:#06070a; }
+.center { display:flex; align-items:center; justify-content:center; }
+@media (max-width:520px){ header h1{font-size:2.2rem;} #cups-container{height:220px;} }
+</style>
+</head>
+<body>
+
+<header>
+<h1 id="typed-name"></h1>
+<p>Welcome to <strong>ByteQuest</strong> — interactive portfolio & playground.</p>
+</header>
+
+<section id="projects">
+  <div class="project-card" onclick="window.open('https://keanupcoding.github.io/My-best-creation-so-far/','_blank')">
+    <h3>My Best Creation So Far</h3>
+    <p>Live demo + code.</p>
+  </div>
+  <div class="project-card" onclick="window.open('https://keanupcoding.github.io/Updated-Portfolio/','_blank')">
+    <h3>Updated Portfolio</h3>
+    <p>Personal portfolio site.</p>
+  </div>
+  <div class="project-card" onclick="window.open('https://keanupcoding.github.io/Animals/','_blank')">
+    <h3>Animal Life</h3>
+    <p>Fun animal pages and visual demos.</p>
+  </div>
+</section>
+
+<section id="mini-game">
+<h2 style="color:#00ffcc;">Shell Game: Find the Ball!</h2>
+<p style="color:#9bb">A realistic over-and-under shuffle — memorize the ball then follow it.</p>
+<div class="center" style="gap:12px; margin-top:8px;">
+<button id="start-btn">Start Game</button>
+</div>
+<div id="cups-container" aria-hidden="false"></div>
+<div id="message" role="status" aria-live="polite"></div>
+</section>
+
+<section id="simon">
+<h2 style="color:#00ffcc;">Simon — Memory Challenge</h2>
+<h3>Level: <span id="simon-level">0</span></h3>
+<div id="simon-board" aria-label="Simon board">
+  <div class="simon-pad pad-green" data-pad="0" id="pad-0"></div>
+  <div class="simon-pad pad-red" data-pad="1" id="pad-1"></div>
+  <div class="simon-pad pad-yellow" data-pad="2" id="pad-2"></div>
+  <div class="simon-pad pad-blue" data-pad="3" id="pad-3"></div>
+</div>
+<div id="simon-controls">
+<button id="simon-start">Start</button>
+<button id="simon-reset">Restart</button>
+</div>
+<p id="simon-message"></p>
+
+<footer>&copy; 2025 Keanu | Made with ❤️ & JavaScript</footer>
+
+<script>
+/* Header typing */
+(function headerTyping(){
+  const text = "Welcome to ByteQuest!";
+  const el = document.getElementById('typed-name');
+  let i = 0;
+  function step(){ if(i<text.length){ el.textContent+=text[i++]; setTimeout(step,90); } }
+  step();
+})();
+
+/* Shell Game */
+(function shellGame(){
+const container=document.getElementById('cups-container'),message=document.getElementById('message'),startBtn=document.getElementById('start-btn');
+for(let i=0;i<3;i++){const cup=document.createElement('div');cup.className='cup';cup.dataset.index=i;cup.innerHTML='<div class="front"></div><div class="back"></div><div class="left"></div><div class="right"></div><div class="top"></div><div class="ball"></div>';container.appendChild(cup);}
+const cups=Array.from(container.querySelectorAll('.cup')),balls=Array.from(container.querySelectorAll('.ball'));
+const state={spacing:0,positions:[0,1,2]};let ballIndex=Math.floor(Math.random()*3),shuffling=false;
+function layoutCups(){const cw=container.clientWidth,spacing=cw/3;state.spacing=spacing;cups.forEach((cup,i)=>{const x=i*spacing+spacing/2-cup.clientWidth/2;cup.style.left=`${x}px`;});}
+function updateBall(showOnly=true){balls.forEach((b,idx)=>{b.style.display=(idx===ballIndex&&showOnly)?'block':'none';if(idx===ballIndex&&showOnly)b.classList.add('glow');else b.classList.remove('glow');});}
+window.addEventListener('resize',()=>{layoutCups();});layoutCups();updateBall(true);message.textContent="Ball is visible — memorize its cup.";
+function swap(i,j,done){const cup1=cups[i],cup2=cups[j],pos1=state.positions[i],pos2=state.positions[j],x1=pos1*state.spacing+state.spacing/2-cup1.clientWidth/2,x2=pos2*state.spacing+state.spacing/2-cup2.clientWidth/2,steps=32;let step=0;const overZ=24;function frame(){step++;const t=step/steps;const ease=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;const lift=-22*Math.sin(ease*Math.PI);const rotate=18*Math.sin(ease*Math.PI);const current1=x1+(x2-x1)*ease;const current2=x2+(x1-x2)*ease;const z1=overZ*ease;const z2=overZ*(1-ease);cup1.style.transform=`translateX(${current1-x1}px) translateY(${lift}px) rotateX(${rotate}deg) translateZ(${z1}px)`;cup2.style.transform=`translateX(${current2-x2}px) translateY(${lift}px) rotateX(${-rotate}deg) translateZ(${z2}px)`;if(step<steps)requestAnimationFrame(frame);else{cup1.style.transform='';cup2.style.transform='';const tmp=state.positions[i];state.positions[i]=state.positions[j];state.positions[j]=tmp;if(ballIndex===i)ballIndex=j;else if(ballIndex===j)ballIndex=i;if(typeof done==='function')done();}}frame();}
+function shuffle(rounds=7,speed=600){shuffling=true;message.textContent="Shuffling...";updateBall(true);let count=0;const loop=setInterval(()=>{let a=Math.floor(Math.random()*3),b;do{b=Math.floor(Math.random()*3);}while(b===a);swap(a,b);count++;if(count>=rounds){clearInterval(loop);setTimeout(()=>{shuffling=false;balls.forEach(b=>b.style.display='none');message.textContent="Pick a cup!";},speed);}},speed);}
+function startGame(){if(shuffling)return;ballIndex=Math.floor(Math.random()*3);updateBall(true);let count=3;message.textContent=`Memorize the ball! ${count}`;const cd=setInterval(()=>{count--;if(count>0)message.textContent=`Memorize the ball! ${count}`;else{clearInterval(cd);shuffle(8,600);}},1000);}
+cups.forEach(cup=>{cup.addEventListener('click',()=>{if(shuffling)return;updateBall(true);message.textContent=(parseInt(cup.dataset.index,10)===ballIndex)?"✅ You found it!":"❌ Wrong cup!";});});
+startBtn.addEventListener('click',startGame);
+})();
+
+/* Simon Game */
+(function simon(){
+  const pads = [0,1,2,3].map(i => document.getElementById(`pad-${i}`));
+  const startBtn = document.getElementById('simon-start');
+  const resetBtn = document.getElementById('simon-reset');
+  const levelDisplay = document.getElementById('simon-level');
+  const msg = document.getElementById('simon-message');
+
+  let sequence = [], playerIndex = 0, accepting = false;
+
+  function setLevel(n){ levelDisplay.textContent = n; }
+
+  function playSound(idx, duration=500){
+    const freqs = [450, 330, 220, 170];
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.frequency.value = freqs[idx];
+      o.connect(g);
+      g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.1, ctx.currentTime);
+      o.start();
+      o.stop(ctx.currentTime + duration/1000);
+    }catch(e){}
+  }
+
+  function lightPad(idx, dur=500){
+    const el = pads[idx];
+    el.classList.add('pad-active');
+    playSound(idx, dur);
+    setTimeout(() => el.classList.remove('pad-active'), dur);
+  }
+
+  function playSequence(){
+    accepting = false;
+    let i = 0;
+    function next(){
+      if(i >= sequence.length){ accepting = true; playerIndex = 0; return; }
+      lightPad(sequence[i], 500);
+      i++;
+      setTimeout(next, 700);
+    }
+    next();
+  }
+
+  function nextRound(){
+    sequence.push(Math.floor(Math.random()*4));
+    setLevel(sequence.length);
+    playSequence();
+  }
+
+  function startSimon(){
+    sequence = [];
+    playerIndex = 0;
+    accepting = false;
+    setLevel(0);
+    msg.textContent = "";
+    nextRound();
+  }
+
+  function resetSimon(){
+    sequence = [];
+    playerIndex = 0;
+    accepting = false;
+    setLevel(0);
+    msg.textContent = "";
+  }
+
+  function padClick(idx){
+    if(!accepting) return;
+    lightPad(idx, 200);
+    if(sequence[playerIndex] === idx){
+      playerIndex++;
+      if(playerIndex === sequence.length){
+        accepting = false;
+        setTimeout(nextRound, 800);
+      }
+    } else {
+      accepting = false;
+      msg.textContent = "❌ Wrong!";
+      pads.forEach(p => p.classList.add('pad-active'));
+      setTimeout(()=>{
+        pads.forEach(p => p.classList.remove('pad-active'));
+        msg.textContent = "";
+        resetSimon();
+      }, 800);
+    }
+  }
+
+  pads.forEach((p,i) => p.addEventListener('click', () => padClick(i)));
+  startBtn.addEventListener('click', startSimon);
+  resetBtn.addEventListener('click', resetSimon);
+})();
+</script>
+</body>
+</html>
